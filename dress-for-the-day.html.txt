@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lilizela Learning Lab — Dress for the Day!</title>
+<style>
+:root{
+--bg:#f8f8f6; /* ivory */
+--ink:#1c1c1c; /* matte black */
+--gold:#c6a664; /* metallic gold */
+--teal:#2e6d4d; /* emerald vibe */
+--muted:#e9e7e3;
+--card:#ffffff;
+--ok:#2e6d4d;
+--warn:#b76e79;
+}
+html,body{height:100%}
+body{
+margin:0;
+font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+color:var(--ink);
+background:
+radial-gradient(1200px 1200px at 100% -200px, rgba(198,166,100,.12), transparent 60%),
+radial-gradient(1200px 1200px at -200px 100%, rgba(46,109,77,.08), transparent 60%),
+var(--bg);
+}
+.container{max-width:1100px;margin:28px auto;padding:0 16px}
+header{
+display:flex;align-items:center;gap:16px;margin-bottom:18px;
+}
+.mark{
+width:48px;height:48px;border-radius:999px;
+background:
+radial-gradient(60% 60% at 30% 30%, #fff8, transparent 60%),
+var(--gold);
+color:#fff;display:grid;place-items:center;
+font-weight:700;font-size:26px;box-shadow:0 6px 18px #c6a66444;
+}
+h1{font-weight:800;letter-spacing:.3px;margin:0;font-size:28px}
+.sub{color:#555;margin-top:2px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.step{
+padding:10px 12px;border-radius:12px;background:var(--muted);color:#333;
+font-size:13px;text-align:center;opacity:.6;user-select:none
+}
+.step.active{background:var(--gold);color:#fff;opacity:1}
+.cards{display:grid;gap:16px}
+.card{
+background:var(--card);border-radius:18px;padding:20px;
+box-shadow:0 12px 24px rgba(0,0,0,.06), inset 0 1px 0 #fff;
+}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.col{flex:1 1 320px}
+
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.choice{
+border:2px solid #e5e3de;border-radius:16px;padding:14px;cursor:pointer;background:#fff;
+display:flex;align-items:center;gap:10px;justify-content:center;min-height:64px;
+transition:.18s box-shadow,.18s transform,.18s border-color;
+}
+.choice:hover{box-shadow:0 10px 18px rgba(0,0,0,.06);transform:translateY(-1px)}
+.choice.selected{border-color:var(--gold);box-shadow:0 10px 22px rgba(198,166,100,.25)}
+.emoji{font-size:26px}
+.hint{font-size:12px;color:#666;margin-top:6px}
+
+.stage{
+background:linear-gradient(#e8f0eb,#f6faf7);border:2px dashed #d6e4dc;border-radius:18px;
+min-height:440px;position:relative;overflow:hidden;
+}
+.stage .floor{
+position:absolute;left:0;right:0;bottom:0;height:120px;
+background:linear-gradient(#d7e5dc,#c6dacd);
+}
+.character{
+position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+width:320px;height:420px;border-radius:24px;
+display:grid;place-items:center;pointer-events:none;
+}
+/* simple character silhouette via SVG */
+.avatar{width:220px;opacity:.95;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12))}
+.wardrobe{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;
+max-height:460px;overflow:auto;padding-right:6px;
+}
+.item{
+background:#fff;border:2px solid #ece9e3;border-radius:14px;padding:10px;
+display:grid;place-items:center;gap:6px;cursor:grab;user-select:none;
+transition:.15s transform,.15s box-shadow,.15s border-color;
+}
+.item:hover{transform:translateY(-2px);box-shadow:0 10px 16px rgba(0,0,0,.05)}
+.item.recommended{border-color:var(--gold);box-shadow:0 0 0 3px #c6a66433}
+.item .ico{font-size:26px}
+.badge{font-size:10px;color:#666}
+.placed{
+position:absolute;cursor:pointer;user-select:none;transition:.15s transform;
+}
+.placed:active{transform:scale(.98)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+button{
+background:var(--ink);color:#fff;border:none;border-radius:12px;padding:10px 14px;
+font-weight:700;letter-spacing:.2px;cursor:pointer;
+box-shadow:0 8px 16px rgba(0,0,0,.15);
+}
+button.ghost{background:#fff;color:#333;border:2px solid #e7e4df}
+button.gold{background:var(--gold)}
+button.ok{background:var(--ok)}
+button.warn{background:var(--warn)}
+.footer-note{font-size:12px;color:#666;margin-top:6px}
+
+.summary{
+background:#fff;border:2px solid #eee;border-radius:16px;padding:14px
+}
+textarea{
+width:100%;min-height:110px;border:2px solid #ece9e3;border-radius:12px;padding:10px;
+font:inherit;background:#fff
+}
+.muted{color:#666}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="mark">L</div>
+<div>
+<h1>Lilizela Learning Lab — Dress for the Day!</h1>
+<div class="sub">Weather • Seasons • Self-expression • Vocabulary</div>
+</div>
+</header>
+
+<div class="steps">
+<div class="step active" id="stepIndicator1">1 • Choose</div>
+<div class="step" id="stepIndicator2">2 • Weather & Season</div>
+<div class="step" id="stepIndicator3">3 • Dress Up</div>
+<div class="step" id="stepIndicator4">4 • Tell Me</div>
+</div>
+
+<!-- STEP 1: Character -->
+<section class="card" id="step1">
+<h2>Step 1 — Who are we dressing today?</h2>
+<div class="choice-grid" id="characterChoices">
+<div class="choice" data-value="boy"><span class="emoji">👦</span> Thabo</div>
+<div class="choice" data-value="girl"><span class="emoji">👧</span> Lerato</div>
+</div>
+<p class="hint">Tip: you can switch character later if you change your mind.</p>
+<div class="toolbar">
+<button class="gold" id="toStep2" disabled>Next: Weather & Season →</button>
+</div>
+</section>
+
+<!-- STEP 2: Weather + Season -->
+<section class="card" id="step2" style="display:none">
+<h2>Step 2 — What’s today like?</h2>
+<div class="row">
+<div class="col">
+<h3>Today’s Weather</h3>
+<div class="choice-grid" id="weatherChoices">
+<div class="choice" data-value="sunny"><span class="emoji">☀️</span> Sunny</div>
+<div class="choice" data-value="rainy"><span class="emoji">🌧️</span> Rainy</div>
+<div class="choice" data-value="windy"><span class="emoji">🌬️</span> Windy</div>
+<div class="choice" data-value="cold"><span class="emoji">🧊</span> Cold</div>
+<div class="choice" data-value="cloudy"><span class="emoji">☁️</span> Cloudy</div>
+</div>
+</div>
+<div class="col">
+<h3>Season</h3>
+<div class="choice-grid" id="seasonChoices">
+<div class="choice" data-value="spring"><span class="emoji">🌸</span> Spring</div>
+<div class="choice" data-value="summer"><span class="emoji">☀️</span> Summer</div>
+<div class="choice" data-value="autumn"><span class="emoji">🍂</span> Autumn</div>
+<div class="choice" data-value="winter"><span class="emoji">❄️</span> Winter</div>
+</div>
+</div>
+</div>
+<div class="toolbar">
+<button class="ghost" id="back1">← Back</button>
+<button class="gold" id="toStep3" disabled>Next: Dress Up →</button>
+</div>
+</section>
+
+<!-- STEP 3: Dress -->
+<section class="card" id="step3" style="display:none">
+<h2>Step 3 — Dress your character</h2>
+<div class="row">
+<div class="col">
+<div class="stage" id="stage" aria-label="Dress area (drop clothes here)">
+<svg class="avatar" id="avatarBoy" viewBox="0 0 200 360" style="display:none">
+<!-- simple boy silhouette -->
+<defs><linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="#f2d3b3"/><stop offset="1" stop-color="#e8c39e"/></linearGradient></defs>
+<circle cx="100" cy="60" r="36" fill="url(#skin)"/>
+<rect x="70" y="95" width="60" height="90" rx="18" fill="#cfe6d7"/>
+<rect x="70" y="185" width="22" height="80" rx="10" fill="#e8c39e"/>
+<rect x="108" y="185" width="22" height="80" rx="10" fill="#e8c39e"/>
+<rect x="60" y="265" width="32" height="82" rx="14" fill="#8fb39f"/>
+<rect x="108" y="265" width="32" height="82" rx="14" fill="#8fb39f"/>
+<circle cx="88" cy="30" r="15" fill="#2b2b2b"/>
+<circle cx="120" cy="28" r="12" fill="#2b2b2b"/>
+<rect x="60" y="330" width="36" height="12" rx="6" fill="#2b2b2b"/>
+<rect x="104" y="330" width="36" height="12" rx="6" fill="#2b2b2b"/>
+</svg>
+
+<svg class="avatar" id="avatarGirl" viewBox="0 0 200 360" style="display:none">
+<!-- simple girl silhouette -->
+<defs><linearGradient id="skin2" x1="0" x2="1"><stop offset="0" stop-color="#f5d7bd"/><stop offset="1" stop-color="#efcaa9"/></linearGradient></defs>
+<circle cx="100" cy="60" r="34" fill="url(#skin2)"/>
+<path d="M70 48 C80 20, 120 20, 130 48 L130 90 L70 90 Z" fill="#2b2b2b"/>
+<rect x="60" y="95" width="80" height="90" rx="18" fill="#e6d0df"/>
+<rect x="70" y="185" width="22" height="80" rx="10" fill="#efcaa9"/>
+<rect x="108" y="185" width="22" height="80" rx="10" fill="#efcaa9"/>
+<path d="M60 260 L140 260 L160 300 L40 300 Z" fill="#d6bfd0"/>
+<rect x="62" y="300" width="30" height="40" rx="10" fill="#2b2b2b"/>
+<rect x="108" y="300" width="30" height="40" rx="10" fill="#2b2b2b"/>
+</svg>
+
+<div class="character" id="characterCenter"></div>
+<div class="floor"></div>
+</div>
+<div class="toolbar" style="margin-top:12px">
+<button class="gold" id="suggest">Suggest outfit</button>
+<button class="ghost" id="clearStage">Clear outfit</button>
+</div>
+<p class="footer-note">Tip: Drag items from the wardrobe onto the stage. Click any placed item to remove it.</p>
+</div>
+
+<div class="col">
+<h3>Wardrobe</h3>
+<div class="wardrobe" id="wardrobe">
+<!-- Items are emoji-based so this runs offline with no assets -->
+<div class="item" draggable="true" data-item="tshirt"><div class="ico">👕</div><div>T-shirt</div><div class="badge">Top</div></div>
+<div class="item" draggable="true" data-item="longsleeve"><div class="ico">👚</div><div>Long Sleeve</div><div class="badge">Top (warm)</div></div>
+<div class="item" draggable="true" data-item="shorts"><div class="ico">🩳</div><div>Shorts</div><div class="badge">Bottom</div></div>
+<div class="item" draggable="true" data-item="pants"><div class="ico">👖</div><div>Pants</div><div class="badge">Bottom (warm)</div></div>
+<div class="item" draggable="true" data-item="dress"><div class="ico">👗</div><div>Dress</div><div class="badge">One-piece</div></div>
+<div class="item" draggable="true" data-item="jacket"><div class="ico">🧥</div><div>Jacket</div><div class="badge">Outer</div></div>
+<div class="item" draggable="true" data-item="raincoat"><div class="ico">🌧️</div><div>Raincoat</div><div class="badge">Outer</div></div>
+<div class="item" draggable="true" data-item="scarf"><div class="ico">🧣</div><div>Scarf</div><div class="badge">Warm</div></div>
+<div class="item" draggable="true" data-item="boots"><div class="ico">🥾</div><div>Boots</div><div class="badge">Footwear</div></div>
+<div class="item" draggable="true" data-item="shoes"><div class="ico">👟</div><div>Sneakers</div><div class="badge">Footwear</div></div>
+<div class="item" draggable="true" data-item="sandals"><div class="ico">🩴</div><div>Sandals</div><div class="badge">Footwear</div></div>
+<div class="item" draggable="true" data-item="hat"><div class="ico">👒</div><div>Sun Hat</div><div class="badge">Headwear</div></div>
+<div class="item" draggable="true" data-item="umbrella"><div class="ico">☂️</div><div>Umbrella</div><div class="badge">Accessory</div></div>
+<div class="item" draggable="true" data-item="gloves"><div class="ico">🧤</div><div>Gloves</div><div class="badge">Warm</div></div>
+</div>
+</div>
+</div>
+
+<div class="toolbar" style="margin-top:14px">
+<button class="ghost" id="back2">← Back</button>
+<button class="ok" id="toStep4">Next: Tell me about my outfit →</button>
+</div>
+</section>
+
+<!-- STEP 4: Summary -->
+<section class="card" id="step4" style="display:none">
+<h2>Step 4 — Tell me about your outfit</h2>
+<div class="summary" id="summaryBox"></div>
+<p class="muted" style="margin-top:10px">You can use this sentence to practice:</p>
+<textarea id="story"></textarea>
+<div class="toolbar" style="margin-top:10px">
+<button class="gold" id="speak">🔊 Read it aloud</button>
+<button class="ghost" id="restart">Start over</button>
+</div>
+</section>
+
+</div>
+
+<script>
+(function(){
+const state = {
+character:null, // 'boy' | 'girl'
+weather:null, // sunny, rainy, windy, cold, cloudy
+season:null, // spring summer autumn winter
+placed:[] // [{item, x, y, el}]
+};
+
+// Step helpers
+const $ = s=>document.querySelector(s);
+const $all = s=>Array.from(document.querySelectorAll(s));
+const setStep = n=>{
+// show/hide sections
+["#step1","#step2","#step3","#step4"].forEach((id,i)=>{
+$(id).style.display = (i===n-1) ? "" : "none";
+});
+// highlight indicators
+[1,2,3,4].forEach(i=>{
+$("#stepIndicator"+i).classList.toggle("active", i===n);
+});
+};
+
+// CHARACTER
+const charChoices = $("#characterChoices");
+let selectedCharacterBtn=null;
+charChoices.addEventListener("click", (e)=>{
+const cell = e.target.closest(".choice");
+if(!cell) return;
+if(selectedCharacterBtn) selectedCharacterBtn.classList.remove("selected");
+selectedCharacterBtn = cell;
+cell.classList.add("selected");
+state.character = cell.dataset.value;
+$("#toStep2").disabled = false;
+});
+
+$("#toStep2").addEventListener("click", ()=> setStep(2));
+
+// WEATHER + SEASON
+function makePicker(containerId, key){
+const wrap = $(containerId);
+let selected=null;
+wrap.addEventListener("click",(e)=>{
+const c = e.target.closest(".choice");
+if(!c) return;
+wrap.querySelectorAll(".choice").forEach(el=>el.classList.remove("selected"));
+c.classList.add("selected");
+state[key] = c.dataset.value;
+updateNextBtn();
+});
+return ()=>selected;
+}
+makePicker("#weatherChoices","weather");
+makePicker("#seasonChoices","season");
+
+function updateNextBtn(){
+$("#toStep3").disabled = !(state.weather && state.season);
+}
+
+$("#back1").addEventListener("click", ()=> setStep(1));
+$("#toStep3").addEventListener("click", ()=>{
+setStep(3);
+renderCharacter();
+markRecommendations();
+});
+
+// STAGE & AVATAR
+const stage = $("#stage");
+const avatarBoy = $("#avatarBoy");
+const avatarGirl = $("#avatarGirl");
+function renderCharacter(){
+avatarBoy.style.display = (state.character==="boy") ? "block" : "none";
+avatarGirl.style.display = (state.character==="girl") ? "block" : "none";
+}
+
+// DRAG & DROP
+const wardrobe = $("#wardrobe");
+wardrobe.addEventListener("dragstart",(e)=>{
+const item = e.target.closest(".item");
+if(!item) return;
+e.dataTransfer.setData("text/plain", item.dataset.item);
+// allow a preview ghost
+});
+
+stage.addEventListener("dragover",(e)=>{ e.preventDefault(); });
+stage.addEventListener("drop",(e)=>{
+e.preventDefault();
+const itemKey = e.dataTransfer.getData("text/plain");
+if(!itemKey) return;
+// place at mouse point (bounded within stage)
+const rect = stage.getBoundingClientRect();
+const x = e.clientX - rect.left - 24;
+const y = e.clientY - rect.top - 24;
+
+const src = wardrobe.querySelector(`[data-item="${itemKey}"]`);
+const icon = src.querySelector(".ico").textContent;
+const label = src.children[1].textContent;
+
+const el = document.createElement("div");
+el.className = "placed";
+el.textContent = icon;
+el.title = label + " — click to remove";
+el.style.left = Math.max(0, Math.min(rect.width-48, x)) + "px";
+el.style.top = Math.max(0, Math.min(rect.height-48, y)) + "px";
+el.style.fontSize = "32px";
+stage.appendChild(el);
+
+const info = { item:itemKey, x, y, el };
+state.placed.push(info);
+
+el.addEventListener("click", ()=>{
+el.remove();
+state.placed = state.placed.filter(p=>p.el!==el);
+});
+});
+
+$("#clearStage").addEventListener("click", ()=>{
+state.placed.forEach(p=>p.el.remove());
+state.placed = [];
+});
+
+// RECOMMENDATIONS
+const rules = {
+sunny: ["tshirt","shorts","sandals","hat","shoes","dress"],
+rainy: ["raincoat","umbrella","boots","pants","longsleeve","hat","shoes"],
+windy: ["jacket","longsleeve","pants","shoes","hat","scarf"],
+cold: ["jacket","scarf","gloves","pants","boots","longsleeve"],
+cloudy: ["longsleeve","pants","shoes","jacket","dress"]
+};
+const seasonAdds = {
+summer: ["tshirt","shorts","sandals","hat","dress"],
+winter: ["jacket","gloves","scarf","boots","pants","longsleeve"],
+spring: ["tshirt","longsleeve","dress","shoes","hat"],
+autumn: ["jacket","pants","shoes","longsleeve","scarf"]
+};
+
+function getRecommended(){
+const a = rules[state.weather] || [];
+const b = seasonAdds[state.season] || [];
+// union unique
+const all = [...new Set([...a, ...b])];
+return all;
+}
+
+function markRecommendations(){
+const rec = new Set(getRecommended());
+$all("#wardrobe .item").forEach(it=>{
+it.classList.toggle("recommended", rec.has(it.dataset.item));
+});
+}
+
+$("#suggest").addEventListener("click", ()=>{
+markRecommendations();
+// gentle nudge animation
+$all("#wardrobe .item.recommended").forEach((el,i)=>{
+el.animate([{transform:"translateY(0)"},{transform:"translateY(-6px)"},{transform:"translateY(0)"}],
+{duration:350, delay:i*30});
+});
+});
+
+$("#back2").addEventListener("click", ()=> setStep(2));
+$("#toStep4").addEventListener("click", ()=>{
+setStep(4);
+renderSummary();
+});
+
+function friendlyWeather(w){
+return {sunny:"sunny", rainy:"rainy", windy:"windy", cold:"cold", cloudy:"cloudy"}[w] || w;
+}
+function properSeason(s){
+return {spring:"Spring", summer:"Summer", autumn:"Autumn", winter:"Winter"}[s] || s;
+}
+function itemNiceName(key){
+const map = {
+tshirt:"T-shirt", longsleeve:"Long sleeve", shorts:"Shorts", pants:"Pants",
+dress:"Dress", jacket:"Jacket", raincoat:"Raincoat", scarf:"Scarf",
+boots:"Boots", shoes:"Sneakers", sandals:"Sandals", hat:"Sun hat",
+umbrella:"Umbrella", gloves:"Gloves"
+};
+return map[key] || key;
+}
+
+// SUMMARY + STORY
+function renderSummary(){
+const items = state.placed.map(p=>p.item);
+const nice = items.map(itemNiceName);
+const who = state.character==="girl" ? "Lerato" : "Thabo";
+const summary = `
+<b>Character:</b> ${who}<br/>
+<b>Weather:</b> ${friendlyWeather(state.weather)}<br/>
+<b>Season:</b> ${properSeason(state.season)}<br/>
+<b>Clothes chosen:</b> ${nice.length? nice.join(", ") : "<i>none yet</i>"}
+`;
+$("#summaryBox").innerHTML = summary;
+
+const sentence = `Today is ${friendlyWeather(state.weather)} in ${properSeason(state.season)}. ` +
+`I dressed ${who} in ${nice.length ? nice.join(", ") : "comfortable clothes"}.`;
+$("#story").value = sentence;
+}
+
+// Speech
+$("#speak").addEventListener("click", ()=>{
+const text = $("#story").value.trim();
+if(!text) return;
+try{
+const u = new SpeechSynthesisUtterance(text);
+u.rate = 0.95; u.pitch = 1.0;
+speechSynthesis.cancel(); // stop anything playing
+speechSynthesis.speak(u);
+}catch(e){ alert("Speech not supported on this device/browser."); }
+});
+
+$("#restart").addEventListener("click", ()=>{
+// reset everything
+state.character = null; state.weather=null; state.season=null;
+state.placed.forEach(p=>p.el.remove()); state.placed = [];
+$all(".choice.selected").forEach(el=>el.classList.remove("selected"));
+$("#toStep2").disabled = true; $("#toStep3").disabled = true;
+setStep(1);
+});
+
+// Initialize defaults for quick testing
+// (You can comment this out if you prefer a blank start)
+// Preselect boy + sunny + summer:
+charChoices.querySelector('[data-value="boy"]').click();
+setTimeout(()=> {
+setStep(2);
+$("#weatherChoices [data-value='sunny']").click();
+$("#seasonChoices [data-value='summer']").click();
+}, 50);
+
+})();
+</script>
+</body>
+</html>
